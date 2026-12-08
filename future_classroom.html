@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FUTURE CLASSROOM — Космическое распределение команд</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Orbitron & Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- SheetJS (XLSX) CDN для экспорта в Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-space: #040714;
+      --neon-red: #ff2a5f;
+      --neon-red-glow: rgba(255, 42, 95, 0.55);
+      --neon-blue: #00d2ff;
+      --neon-blue-glow: rgba(0, 210, 255, 0.55);
+      --neon-green: #00ff9d;
+      --neon-green-glow: rgba(0, 255, 157, 0.55);
+      --neon-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-space);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Космический фон и туманности */
+    .space-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 210, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(255, 42, 95, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 255, 157, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #030612 0%, #070d24 50%, #040714 100%);
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+      pointer-events: none;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Стеклянные панели */
+    .glass-panel {
+      background: rgba(11, 18, 40, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Неоновые карточки команд */
+    .team-card-1 {
+      background: linear-gradient(165deg, rgba(45, 10, 24, 0.85) 0%, rgba(13, 16, 33, 0.88) 100%);
+      border: 1.5px solid rgba(255, 42, 95, 0.55);
+      box-shadow: 0 0 32px rgba(255, 42, 95, 0.18), inset 0 0 24px rgba(255, 42, 95, 0.08);
+    }
+
+    .team-card-2 {
+      background: linear-gradient(165deg, rgba(8, 33, 54, 0.85) 0%, rgba(13, 16, 33, 0.88) 100%);
+      border: 1.5px solid rgba(0, 210, 255, 0.55);
+      box-shadow: 0 0 32px rgba(0, 210, 255, 0.18), inset 0 0 24px rgba(0, 210, 255, 0.08);
+    }
+
+    .team-card-3 {
+      background: linear-gradient(165deg, rgba(7, 42, 32, 0.85) 0%, rgba(13, 16, 33, 0.88) 100%);
+      border: 1.5px solid rgba(0, 255, 157, 0.55);
+      box-shadow: 0 0 32px rgba(0, 255, 157, 0.18), inset 0 0 24px rgba(0, 255, 157, 0.08);
+    }
+
+    .glow-text-red {
+      text-shadow: 0 0 16px rgba(255, 42, 95, 0.85);
+    }
+    .glow-text-blue {
+      text-shadow: 0 0 16px rgba(0, 210, 255, 0.85);
+    }
+    .glow-text-green {
+      text-shadow: 0 0 16px rgba(0, 255, 157, 0.85);
+    }
+    .glow-text-cyan {
+      text-shadow: 0 0 22px rgba(56, 189, 248, 0.75);
+    }
+
+    /* 3D Сферы (шары) */
+    .orb-3d {
+      border-radius: 9999px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+    .orb-3d::after {
+      content: '';
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 32%;
+      height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 75%);
+      transform: rotate(-28deg);
+    }
+    .orb-red {
+      background: radial-gradient(circle at 30% 30%, #ff8da8 0%, #ff2a5f 45%, #7a0926 95%);
+      box-shadow: 0 0 35px rgba(255, 42, 95, 0.85), inset -8px -10px 20px rgba(0,0,0,0.6);
+    }
+    .orb-blue {
+      background: radial-gradient(circle at 30% 30%, #9beeff 0%, #00d2ff 45%, #004c6d 95%);
+      box-shadow: 0 0 35px rgba(0, 210, 255, 0.85), inset -8px -10px 20px rgba(0,0,0,0.6);
+    }
+    .orb-green {
+      background: radial-gradient(circle at 30% 30%, #a6ffdc 0%, #00ff9d 45%, #045938 95%);
+      box-shadow: 0 0 35px rgba(0, 255, 157, 0.85), inset -8px -10px 20px rgba(0,0,0,0.6);
+    }
+
+    /* Анимация орбитального перемешивания 3D шаров */
+    .orbit-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.35);
+      animation: spinSlow 4s linear infinite;
+    }
+    .orbit-ring-inner {
+      position: absolute;
+      inset: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(168, 85, 247, 0.4);
+      animation: spinReverse 2.5s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .orb-orbit-1 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      margin: -32px;
+      animation: orbitBall1 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    .orb-orbit-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      margin: -32px;
+      animation: orbitBall2 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    .orb-orbit-3 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      margin: -32px;
+      animation: orbitBall3 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes orbitBall1 {
+      0%   { transform: rotate(0deg) translateX(76px) rotate(0deg) scale(1.08); z-index: 3; }
+      33%  { transform: rotate(120deg) translateX(76px) rotate(-120deg) scale(0.85); z-index: 1; }
+      66%  { transform: rotate(240deg) translateX(76px) rotate(-240deg) scale(1.15); z-index: 4; }
+      100% { transform: rotate(360deg) translateX(76px) rotate(-360deg) scale(1.08); z-index: 3; }
+    }
+    @keyframes orbitBall2 {
+      0%   { transform: rotate(120deg) translateX(76px) rotate(-120deg) scale(0.85); z-index: 1; }
+      33%  { transform: rotate(240deg) translateX(76px) rotate(-240deg) scale(1.15); z-index: 4; }
+      66%  { transform: rotate(360deg) translateX(76px) rotate(-360deg) scale(1.08); z-index: 3; }
+      100% { transform: rotate(480deg) translateX(76px) rotate(-480deg) scale(0.85); z-index: 1; }
+    }
+    @keyframes orbitBall3 {
+      0%   { transform: rotate(240deg) translateX(76px) rotate(-240deg) scale(1.15); z-index: 4; }
+      33%  { transform: rotate(360deg) translateX(76px) rotate(-360deg) scale(1.08); z-index: 3; }
+      66%  { transform: rotate(480deg) translateX(76px) rotate(-480deg) scale(0.85); z-index: 1; }
+      100% { transform: rotate(600deg) translateX(76px) rotate(-600deg) scale(1.15); z-index: 4; }
+    }
+
+    /* Анимация появления карточки ученика на доске */
+    @keyframes studentAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.92);
+        filter: brightness(1.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+    .student-item-enter {
+      animation: studentAppear 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Пульсирующая космическая кнопка */
+    .btn-cosmic {
+      background: linear-gradient(135deg, #00d2ff 0%, #3b82f6 50%, #9333ea 100%);
+      box-shadow: 0 0 28px rgba(0, 210, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-cosmic:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 0 40px rgba(0, 210, 255, 0.78), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+    }
+    .btn-cosmic:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+    }
+    .btn-cosmic:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Кастомный скроллбар для списков */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    /* Стили для печати PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print, .space-bg, .cyber-grid, #starfield {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Космический фон -->
+  <div class="space-bg"></div>
+  <div class="cyber-grid"></div>
+  <canvas id="starfield"></canvas>
+
+  <!-- Всплывающее уведомление (Toast / Message Box вместо alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="no-print sticky top-0 z-30 glass-panel border-b border-cyan-500/20 px-3 sm:px-6 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Логотип и статус -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-wider bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent">
+              FUTURE CLASSROOM
+            </span>
+            <span id="conn-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              Подключение...
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span>Комната:</span>
+            <span id="header-room-code" class="font-mono-code font-bold text-cyan-300 tracking-wider">----</span>
+            <button id="btn-change-room" title="Сменить или создать новую комнату" class="text-[11px] text-slate-400 hover:text-cyan-300 underline transition">
+              сменить
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Переключатель режимов и звук -->
+      <div class="flex items-center gap-2">
+        <!-- Кнопка звука -->
+        <button id="btn-toggle-sound" title="Включить/выключить космические звуки" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-cyan-300 transition">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Переключатель Доска / Ученик -->
+        <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80">
+          <button id="switch-board" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>🖥️</span>
+            <span>Доска учителя</span>
+          </button>
+          <button id="switch-student" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>📱</span>
+            <span>Экран ученика</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 1: ИНТЕРАКТИВНАЯ ДОСКА УЧИТЕЛЯ                                  -->
+  <!-- ===================================================================== -->
+  <main id="view-board" class="no-print hidden max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Верхний информационный и QR-блок + Панель управления учителя -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+
+      <!-- Блок заголовка, общего прогресса и QR-кода (7 колонок) -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-cyan-500/25">
+        <div class="flex-1 w-full">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="board-status-pill" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              ⏸ Ожидание старта
+            </span>
+            <span class="text-xs text-slate-400">Лимит: <strong class="text-white">40</strong> (14 / 13 / 13)</span>
+          </div>
+
+          <h1 class="font-display text-xl sm:text-2xl lg:text-3xl font-black tracking-wide text-white glow-text-cyan mb-2">
+            РАСПРЕДЕЛЕНИЕ ЭКИПАЖЕЙ
+          </h1>
+
+          <!-- Общий счётчик -->
+          <div class="flex items-end justify-between mb-1.5">
+            <span class="text-sm text-slate-300 font-medium">Распределено участников:</span>
+            <span class="font-display text-2xl sm:text-3xl font-black text-cyan-300">
+              <span id="total-count">0</span> <span class="text-base text-slate-400 font-normal">/ 40</span>
+            </span>
+          </div>
+          <div class="w-full h-3 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/80 p-0.5">
+            <div id="total-progress-bar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <!-- Ссылка для учеников -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <input id="student-share-url" type="text" readonly class="flex-1 min-w-[180px] bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs font-mono-code text-cyan-200 focus:outline-none" value="" />
+            <button id="btn-copy-link" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold transition flex items-center gap-1.5">
+              <span>📋</span> Копировать ссылку
+            </button>
+            <button id="btn-zoom-qr" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-semibold transition flex items-center gap-1.5">
+              <span>🔍</span> QR на весь экран
+            </button>
+          </div>
+        </div>
+
+        <!-- Миниатюра QR-кода -->
+        <div class="flex flex-col items-center shrink-0">
+          <div id="qr-board-container" class="p-2.5 bg-white rounded-2xl shadow-lg shadow-cyan-500/20 cursor-pointer hover:scale-105 transition" title="Нажмите, чтобы увеличить QR-код"></div>
+          <span class="text-[11px] text-slate-400 mt-1.5 font-medium">Сканируй с телефона</span>
+        </div>
+      </div>
+
+      <!-- Защищённая панель управления учителя (5 колонок) -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 border-purple-500/25 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🛡️</span>
+            <h2 class="font-display text-sm sm:text-base font-bold tracking-wider text-purple-200 uppercase">
+              Панель учителя
+            </h2>
+          </div>
+          <span id="teacher-lock-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            🔒 Заблокировано
+          </span>
+        </div>
+
+        <!-- Экран ввода PIN-кода -->
+        <div id="teacher-pin-box" class="flex flex-col gap-2.5 my-auto">
+          <p class="text-xs text-slate-300">
+            Введите PIN-код учителя для управления распределением (по умолчанию: <span class="font-mono-code text-cyan-300 font-bold" id="pin-hint-display">1234</span>):
+          </p>
+          <div class="flex gap-2">
+            <input id="teacher-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN-код..." class="flex-1 bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-mono-code text-white focus:outline-none focus:border-cyan-400" />
+            <button id="btn-unlock-teacher" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white text-sm font-bold shadow-lg transition">
+              Войти
+            </button>
+          </div>
+        </div>
+
+        <!-- Разблокированные кнопки управления учителя -->
+        <div id="teacher-controls-box" class="hidden flex-col gap-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-toggle-start" class="px-3 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🚀</span> <span id="btn-toggle-start-text">НАЧАТЬ РАСПРЕДЕЛЕНИЕ</span>
+            </button>
+            <button id="btn-shuffle-teams" class="px-3 py-2.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🔀</span> <span>ПЕРЕМЕШАТЬ ГРУППЫ</span>
+            </button>
+            <button id="btn-show-summary" class="px-3 py-2.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🏆</span> <span>ПОКАЗАТЬ ИТОГ</span>
+            </button>
+            <button id="btn-reset-all" class="px-3 py-2.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span>🗑️</span> <span>СБРОСИТЬ ВСЕХ</span>
+            </button>
+          </div>
+
+          <!-- Экспорт и настройки -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60 mt-1">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-export-excel" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-emerald-200 text-xs font-semibold transition">
+                📊 Excel (.xlsx)
+              </button>
+              <button id="btn-export-pdf" class="px-2.5 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 border border-sky-500/40 text-sky-200 text-xs font-semibold transition">
+                📄 PDF / Печать
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-change-pin" class="text-[11px] text-slate-400 hover:text-purple-300 underline">
+                Сменить PIN
+              </button>
+              <button id="btn-lock-teacher" class="text-[11px] text-slate-400 hover:text-rose-300 underline">
+                Выйти
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ТРИ БОЛЬШИЕ КОЛОНКИ КОМАНД -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+
+      <!-- КОЛОНКА 1: КРАСНАЯ КОМАНДА (14) -->
+      <section class="team-card-1 rounded-3xl p-4 sm:p-5 flex flex-col min-h-[460px] max-h-[72vh]">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full orb-3d orb-red shrink-0"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300/80">ГРУППА 1</span>
+              <h3 class="font-display text-lg sm:text-xl lg:text-2xl font-black text-rose-400 glow-text-red leading-tight">
+                КРАСНАЯ КОМАНДА
+              </h3>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-display text-2xl sm:text-3xl font-black text-white">
+              <span id="count-team-1">0</span><span class="text-base text-rose-300/70">/14</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Индикатор заполнения -->
+        <div class="w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-rose-500/30 mb-4">
+          <div id="bar-team-1" class="h-full bg-gradient-to-r from-rose-600 to-pink-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Список участников -->
+        <div id="list-team-1" class="flex-1 overflow-y-auto pr-1 space-y-2">
+          <!-- Динамический список -->
+        </div>
+      </section>
+
+      <!-- КОЛОНКА 2: СИНЯЯ КОМАНДА (13) -->
+      <section class="team-card-2 rounded-3xl p-4 sm:p-5 flex flex-col min-h-[460px] max-h-[72vh]">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full orb-3d orb-blue shrink-0"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-cyan-300/80">ГРУППА 2</span>
+              <h3 class="font-display text-lg sm:text-xl lg:text-2xl font-black text-cyan-300 glow-text-blue leading-tight">
+                СИНЯЯ КОМАНДА
+              </h3>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-display text-2xl sm:text-3xl font-black text-white">
+              <span id="count-team-2">0</span><span class="text-base text-cyan-300/70">/13</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Индикатор заполнения -->
+        <div class="w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-cyan-500/30 mb-4">
+          <div id="bar-team-2" class="h-full bg-gradient-to-r from-blue-600 to-cyan-300 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Список участников -->
+        <div id="list-team-2" class="flex-1 overflow-y-auto pr-1 space-y-2">
+          <!-- Динамический список -->
+        </div>
+      </section>
+
+      <!-- КОЛОНКА 3: ЗЕЛЁНАЯ КОМАНДА (13) -->
+      <section class="team-card-3 rounded-3xl p-4 sm:p-5 flex flex-col min-h-[460px] max-h-[72vh]">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full orb-3d orb-green shrink-0"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300/80">ГРУППА 3</span>
+              <h3 class="font-display text-lg sm:text-xl lg:text-2xl font-black text-emerald-300 glow-text-green leading-tight">
+                ЗЕЛЁНАЯ КОМАНДА
+              </h3>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-display text-2xl sm:text-3xl font-black text-white">
+              <span id="count-team-3">0</span><span class="text-base text-emerald-300/70">/13</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Индикатор заполнения -->
+        <div class="w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-emerald-500/30 mb-4">
+          <div id="bar-team-3" class="h-full bg-gradient-to-r from-emerald-600 to-teal-300 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Список участников -->
+        <div id="list-team-3" class="flex-1 overflow-y-auto pr-1 space-y-2">
+          <!-- Динамический список -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- РЕЖИМ 2: МОБИЛЬНЫЙ ИНТЕРФЕЙС УЧЕНИКА                                  -->
+  <!-- ===================================================================== -->
+  <main id="view-student" class="no-print hidden min-h-[calc(100vh-64px)] flex flex-col items-center justify-center px-4 py-8">
+    <div class="w-full max-w-md">
+
+      <!-- ЭТАП А: ФОРМА ВВОДА ИМЕНИ -->
+      <div id="student-step-form" class="glass-panel rounded-3xl p-6 sm:p-8 border-cyan-500/30 text-center relative overflow-hidden">
+        <!-- Декоративные мини-сферы -->
+        <div class="flex justify-center items-center gap-4 mb-5">
+          <div class="w-9 h-9 orb-3d orb-red animate-bounce" style="animation-delay: 0s;"></div>
+          <div class="w-11 h-11 orb-3d orb-blue animate-bounce" style="animation-delay: 0.15s;"></div>
+          <div class="w-9 h-9 orb-3d orb-green animate-bounce" style="animation-delay: 0.3s;"></div>
+        </div>
+
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-3">
+          КОСМИЧЕСКИЙ ОТБОР • КОМНАТА <span id="student-room-label" class="font-mono-code">----</span>
+        </span>
+
+        <h1 class="font-display text-2xl sm:text-3xl font-black text-white glow-text-cyan leading-tight mb-2">
+          КАКАЯ ТВОЯ КОМАНДА?
+        </h1>
+        <p class="text-sm text-slate-300 mb-6">
+          Введи свои имя и фамилию, чтобы система определила твой космический экипаж.
+        </p>
+
+        <!-- Статус сессии для ученика -->
+        <div id="student-session-banner" class="mb-5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium flex items-center justify-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+          <span>Ожидаем, когда учитель нажмёт «НАЧАТЬ РАСПРЕДЕЛЕНИЕ»...</span>
+        </div>
+
+        <form id="student-form" class="space-y-4 text-left">
+          <div>
+            <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-cyan-200 mb-1.5 ml-1">
+              Имя и Фамилия
+            </label>
+            <input
+              id="student-name-input"
+              type="text"
+              maxlength="42"
+              autocomplete="off"
+              placeholder="Например: Алия Серикова"
+              class="w-full bg-slate-950/90 border-2 border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-3.5 text-base sm:text-lg text-white placeholder-slate-500 focus:outline-none transition"
+              required
+            />
+          </div>
+
+          <button
+            id="btn-join-team"
+            type="submit"
+            disabled
+            class="w-full btn-cosmic py-4 px-6 rounded-2xl font-display font-extrabold text-base sm:text-lg tracking-wider text-white uppercase flex items-center justify-center gap-2"
+          >
+            <span>🚀</span>
+            <span>ОПРЕДЕЛИТЬ МОЮ ГРУППУ</span>
+          </button>
+        </form>
+
+        <p class="text-[11px] text-slate-400 mt-4">
+          Выбор полностью случаен. Повторная регистрация невозможна.
+        </p>
+      </div>
+
+      <!-- ЭТАП Б: 3D-АНИМАЦИЯ ПЕРЕМЕШИВАНИЯ ТРЁХ ШАРОВ -->
+      <div id="student-step-mixing" class="hidden glass-panel rounded-3xl p-8 border-purple-500/40 text-center">
+        <h2 class="font-display text-xl sm:text-2xl font-black text-cyan-300 glow-text-cyan mb-2">
+          СКАНИРОВАНИЕ ДНК ЭКИПАЖА...
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-6">
+          Квантовый генератор распределяет <strong id="mixing-student-name" class="text-white">участника</strong>
+        </p>
+
+        <div class="orbit-stage my-4">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring-inner"></div>
+          <div class="orb-3d orb-red orb-orbit-1"></div>
+          <div class="orb-3d orb-blue orb-orbit-2"></div>
+          <div class="orb-3d orb-green orb-orbit-3"></div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-center gap-2 text-xs font-mono-code text-purple-300">
+          <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+          <span>СИНХРОНИЗАЦИЯ С ОРБИТАЛЬНОЙ ДОСКОЙ...</span>
+        </div>
+      </div>
+
+      <!-- ЭТАП В: ПОЛНОЭКРАННЫЙ РЕЗУЛЬТАТ УЧЕНИКА -->
+      <div id="student-step-result" class="hidden rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden transition-all duration-500">
+        <div class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-white/15 text-white mb-4">
+          РАСПРЕДЕЛЕНИЕ ЗАВЕРШЕНО
+        </div>
+
+        <div id="result-orb" class="w-28 h-28 mx-auto mb-5 orb-3d orb-red"></div>
+
+        <p class="text-sm sm:text-base font-semibold text-white/90 uppercase tracking-wider mb-1">
+          ПОЗДРАВЛЯЕМ, <span id="result-student-name" class="underline decoration-white/50">УЧАСТНИК</span>!
+        </p>
+
+        <h2 id="result-team-headline" class="font-display text-2xl sm:text-3xl font-black text-white leading-tight my-3">
+          ТЫ В КОМАНДЕ № 1 — КРАСНАЯ
+        </h2>
+
+        <p id="result-team-sub" class="text-xs sm:text-sm text-white/80 max-w-xs mx-auto mb-6">
+          Твоё имя уже отображается на интерактивной доске учителя. Займи место за столом своей команды!
+        </p>
+
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/35 border border-white/20 text-xs text-white/90 font-mono-code">
+          <span>🔒 Результат зафиксирован за устройством</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: УВЕЛИЧЕННЫЙ QR-КОД НА ВЕСЬ ЭКРАН                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-qr" class="no-print hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border-cyan-400/40 relative">
+      <button id="btn-close-qr-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">
+        ✕
+      </button>
+      <h3 class="font-display text-xl sm:text-2xl font-black text-cyan-300 glow-text-cyan mb-1">
+        ПОДКЛЮЧЕНИЕ УЧЕНИКОВ
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">
+        Наведите камеру телефона на QR-код • Комната <span id="modal-qr-room" class="font-mono-code font-bold text-white">----</span>
+      </p>
+      <div id="qr-modal-container" class="p-4 bg-white rounded-3xl inline-block mx-auto shadow-2xl shadow-cyan-500/30"></div>
+      <p id="modal-qr-url-text" class="mt-4 text-[11px] font-mono-code text-cyan-200 break-all bg-slate-900/80 p-2.5 rounded-xl border border-slate-700"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: ТОРЖЕСТВЕННЫЙ ИТОГ ТРЁХ КОМАНД                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-summary" class="no-print hidden fixed inset-0 z-40 bg-slate-950/92 backdrop-blur-xl overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-[1500px] mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40">
+            🏆 ФИНАЛЬНЫЙ СОСТАВ ЭКИПАЖЕЙ
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-black text-white glow-text-cyan mt-2">
+            ИТОГИ РАСПРЕДЕЛЕНИЯ (<span id="summary-total-count">0</span> / 40)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-summary-excel" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg transition">
+            📊 Скачать Excel
+          </button>
+          <button id="btn-summary-pdf" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-lg transition">
+            📄 Скачать PDF
+          </button>
+          <button id="btn-close-summary" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-bold transition">
+            ✕ Закрыть
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="team-card-1 rounded-3xl p-5">
+          <h3 class="font-display text-xl font-black text-rose-400 mb-3 flex items-center justify-between">
+            <span>🔴 КРАСНАЯ КОМАНДА</span>
+            <span id="summary-count-1" class="text-white">0/14</span>
+          </h3>
+          <ol id="summary-list-1" class="list-decimal list-inside space-y-1.5 text-sm sm:text-base text-slate-100"></ol>
+        </div>
+
+        <div class="team-card-2 rounded-3xl p-5">
+          <h3 class="font-display text-xl font-black text-cyan-300 mb-3 flex items-center justify-between">
+            <span>🔵 СИНЯЯ КОМАНДА</span>
+            <span id="summary-count-2" class="text-white">0/13</span>
+          </h3>
+          <ol id="summary-list-2" class="list-decimal list-inside space-y-1.5 text-sm sm:text-base text-slate-100"></ol>
+        </div>
+
+        <div class="team-card-3 rounded-3xl p-5">
+          <h3 class="font-display text-xl font-black text-emerald-300 mb-3 flex items-center justify-between">
+            <span>🟢 ЗЕЛЁНАЯ КОМАНДА</span>
+            <span id="summary-count-3" class="text-white">0/13</span>
+          </h3>
+          <ol id="summary-list-3" class="list-decimal list-inside space-y-1.5 text-sm sm:text-base text-slate-100"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ДЕЙСТВИЯ / ВВОД ЗНАЧЕНИЯ (ВМЕСТО ALERT)  -->
+  <!-- ===================================================================== -->
+  <div id="modal-dialog" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl p-6 max-w-sm w-full border-cyan-500/30">
+      <h3 id="dialog-title" class="font-display text-lg font-bold text-white mb-2">Подтверждение</h3>
+      <p id="dialog-message" class="text-sm text-slate-300 mb-4"></p>
+      <input id="dialog-input" type="text" class="hidden w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white mb-4 focus:outline-none focus:border-cyan-400" />
+      <div class="flex justify-end gap-2">
+        <button id="dialog-cancel" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+          Отмена
+        </button>
+        <button id="dialog-confirm" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold transition">
+          Подтвердить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Область для чистой печати PDF -->
+  <div id="print-area" class="hidden p-8"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНАЯ ЛОГИКА ПРИЛОЖЕНИЯ И FIREBASE FIRESTORE                       -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ КОМАНД И ЛИМИТОВ (40 ЧЕЛОВЕК: 14 / 13 / 13)
+    // =========================================================================
+    const TEAM_CONFIG = {
+      1: {
+        id: 1,
+        name: "КРАСНАЯ",
+        fullName: "КОМАНДА № 1 — КРАСНАЯ",
+        badge: "🔴 ГРУППА 1 — КРАСНАЯ",
+        limit: 14,
+        orbClass: "orb-red",
+        resultBg: "linear-gradient(145deg, #9f1239 0%, #e11d48 50%, #4c0519 100%)",
+        resultBorder: "2px solid #fda4af"
+      },
+      2: {
+        id: 2,
+        name: "СИНЯЯ",
+        fullName: "КОМАНДА № 2 — СИНЯЯ",
+        badge: "🔵 ГРУППА 2 — СИНЯЯ",
+        limit: 13,
+        orbClass: "orb-blue",
+        resultBg: "linear-gradient(145deg, #075985 0%, #0284c7 50%, #082f49 100%)",
+        resultBorder: "2px solid #7dd3fc"
+      },
+      3: {
+        id: 3,
+        name: "ЗЕЛЁНАЯ",
+        fullName: "КОМАНДА № 3 — ЗЕЛЁНАЯ",
+        badge: "🟢 ГРУППА 3 — ЗЕЛЁНАЯ",
+        limit: 13,
+        orbClass: "orb-green",
+        resultBg: "linear-gradient(145deg, #065f46 0%, #059669 50%, #022c22 100%)",
+        resultBorder: "2px solid #6ee7b7"
+      }
+    };
+    const TOTAL_CAPACITY = 40;
+
+    // =========================================================================
+    // 2. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API — БЕЗ ВНЕШНИХ ФАЙЛОВ)
+    // =========================================================================
+    class SpaceAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+      playTick(freq = 520) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.35, this.ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.09);
+        } catch (e) {}
+      }
+      playMixingSequence() {
+        if (!this.enabled) return;
+        let step = 0;
+        const freqs = [320, 410, 520, 640, 480, 590, 720, 840, 620, 780, 920];
+        const interval = setInterval(() => {
+          this.playTick(freqs[step % freqs.length]);
+          step++;
+          if (step >= 18) clearInterval(interval);
+        }, 140);
+      }
+      playFanfare() {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            const start = this.ctx.currentTime + idx * 0.11;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.14, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.46);
+          });
+        } catch (e) {}
+      }
+    }
+    const sound = new SpaceAudio();
+
+    // =========================================================================
+    // 3. ЗВЁЗДНОЕ НЕБО НА CANVAS
+    // =========================================================================
+    function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.7 + 0.3,
+          a: Math.random(),
+          s: Math.random() * 0.015 + 0.004
+        }));
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const st of stars) {
+          st.a += st.s;
+          const alpha = 0.25 + Math.abs(Math.sin(st.a)) * 0.75;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(210, 240, 255, ${alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+    initStarfield();
+
+    // =========================================================================
+    // 4. УТИЛИТЫ (TOAST, ДИАЛОГИ, КОД КОМНАТЫ, DEVICE ID)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900/95 border-cyan-400/50 text-cyan-100",
+        success: "bg-emerald-950/95 border-emerald-400/60 text-emerald-100",
+        error: "bg-rose-950/95 border-rose-400/60 text-rose-100",
+        warning: "bg-amber-950/95 border-amber-400/60 text-amber-100"
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function openDialog({ title, message, showInput = false, defaultValue = "", confirmText = "Подтвердить" }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("modal-dialog");
+        const titleEl = document.getElementById("dialog-title");
+        const messageEl = document.getElementById("dialog-message");
+        const inputEl = document.getElementById("dialog-input");
+        const cancelBtn = document.getElementById("dialog-cancel");
+        const confirmBtn = document.getElementById("dialog-confirm");
+
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        confirmBtn.textContent = confirmText;
+
+        if (showInput) {
+          inputEl.classList.remove("hidden");
+          inputEl.value = defaultValue;
+        } else {
+          inputEl.classList.add("hidden");
+          inputEl.value = "";
+        }
+
+        modal.classList.remove("hidden");
+        if (showInput) {
+          setTimeout(() => inputEl.focus(), 50);
+        }
+
+        function cleanup() {
+          modal.classList.add("hidden");
+          cancelBtn.removeEventListener("click", onCancel);
+          confirmBtn.removeEventListener("click", onConfirm);
+          inputEl.removeEventListener("keydown", onKeydown);
+        }
+
+        function onCancel() {
+          cleanup();
+          resolve(showInput ? null : false);
+        }
+
+        function onConfirm() {
+          const val = showInput ? inputEl.value.trim() : true;
+          cleanup();
+          resolve(val);
+        }
+
+        function onKeydown(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            onConfirm();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            onCancel();
+          }
+        }
+
+        cancelBtn.addEventListener("click", onCancel);
+        confirmBtn.addEventListener("click", onConfirm);
+        inputEl.addEventListener("keydown", onKeydown);
+      });
+    }
+
+    // Безопасное обновление параметров URL (поддержка sandbox / blob: окружений)
+    function safeUpdateUrlParams(paramsObj) {
+      try {
+        if (window.location.protocol === "blob:" || window.location.origin === "null") {
+          return;
+        }
+        const url = new URL(window.location.href);
+        Object.entries(paramsObj).forEach(([key, val]) => {
+          url.searchParams.set(key, val);
+        });
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {
+        // Игнорируем ограничения History API в изолированных iframe/blob превью
+      }
+    }
+
+    // Генерация и получение кода комнаты из URL или sessionStorage
+    function getOrCreateRoomCode() {
+      let room = null;
+      try {
+        const url = new URL(window.location.href);
+        room = url.searchParams.get("room");
+      } catch (e) {}
+
+      if (!room) {
+        try {
+          room = sessionStorage.getItem("fc_current_room");
+        } catch (e) {}
+      }
+
+      if (!room || !/^[A-Z0-9]{4,8}$/i.test(room)) {
+        room = Math.floor(100000 + Math.random() * 900000).toString();
+      }
+
+      const normalizedRoom = room.toUpperCase();
+      try {
+        sessionStorage.setItem("fc_current_room", normalizedRoom);
+      } catch (e) {}
+
+      safeUpdateUrlParams({ room: normalizedRoom });
+      return normalizedRoom;
+    }
+
+    // Уникальный идентификатор устройства ученика (в памяти + sessionStorage для защиты в рамках сессии)
+    function getDeviceClientId(roomCode) {
+      const key = `fc_device_id_${roomCode}`;
+      let id = null;
+      try {
+        id = sessionStorage.getItem(key);
+      } catch (e) {}
+      if (!id) {
+        id = "dev_" + crypto.randomUUID();
+        try {
+          sessionStorage.setItem(key, id);
+        } catch (e) {}
+      }
+      return id;
+    }
+
+    function normalizeStudentName(name) {
+      return name
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    }
+
+    // =========================================================================
+    // 5. ИНИЦИАЛИЗАЦИЯ FIREBASE И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const appId = typeof __app_id !== "undefined" ? __app_id : "future-classroom-teams";
+    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentRole = urlParams.get("role") === "student" ? "student" : "board";
+    let roomCode = getOrCreateRoomCode();
+    let deviceClientId = getDeviceClientId(roomCode);
+
+    // Локальное состояние комнаты (синхронизируется из Firestore)
+    let roomState = {
+      isOpen: false,
+      teacherPin: "1234",
+      counts: { 1: 0, 2: 0, 3: 0 },
+      autoSummaryShown: false
+    };
+    let participantsList = []; // массив { id, name, normalizedName, teamId, deviceId, createdAt }
+    let isTeacherUnlocked = false;
+    let isMixingAnimationActive = false;
+
+    // Ссылки на DOM
+    const viewBoard = document.getElementById("view-board");
+    const viewStudent = document.getElementById("view-student");
+    const switchBoardBtn = document.getElementById("switch-board");
+    const switchStudentBtn = document.getElementById("switch-student");
+
+    function updateRoleUI() {
+      safeUpdateUrlParams({ role: currentRole, room: roomCode });
+
+      if (currentRole === "board") {
+        viewBoard.classList.remove("hidden");
+        viewStudent.classList.add("hidden");
+        switchBoardBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 shadow transition flex items-center gap-1.5";
+        switchStudentBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+      } else {
+        viewStudent.classList.remove("hidden");
+        viewBoard.classList.add("hidden");
+        switchStudentBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 shadow transition flex items-center gap-1.5";
+        switchBoardBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+      }
+      renderStudentView();
+    }
+
+    // Генерация публичной ссылки и QR-кода для учеников
+    function getStudentJoinUrl() {
+      let baseHref = window.location.origin + window.location.pathname;
+      if (window.location.protocol === "blob:") {
+        // Извлекаем реальный origin из blob:https://... при запуске в превью
+        const cleanOrigin = window.location.pathname.match(/^https?:\/\/[^/]+/);
+        baseHref = cleanOrigin ? cleanOrigin[0] + "/" : "https://future-classroom.app/";
+      }
+      const url = new URL(baseHref);
+      url.searchParams.set("role", "student");
+      url.searchParams.set("room", roomCode);
+      return url.toString();
+    }
+
+    function renderQRCodes() {
+      const studentUrl = getStudentJoinUrl();
+      document.getElementById("header-room-code").textContent = roomCode;
+      document.getElementById("student-room-label").textContent = roomCode;
+      document.getElementById("student-share-url").value = studentUrl;
+      document.getElementById("modal-qr-room").textContent = roomCode;
+      document.getElementById("modal-qr-url-text").textContent = studentUrl;
+
+      const boardQrEl = document.getElementById("qr-board-container");
+      boardQrEl.innerHTML = "";
+      new QRCode(boardQrEl, {
+        text: studentUrl,
+        width: 112,
+        height: 112,
+        colorDark: "#040714",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const modalQrEl = document.getElementById("qr-modal-container");
+      modalQrEl.innerHTML = "";
+      new QRCode(modalQrEl, {
+        text: studentUrl,
+        width: 260,
+        height: 260,
+        colorDark: "#040714",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // =========================================================================
+    // 6. ПОДКЛЮЧЕНИЕ К FIREBASE И ПОДПИСКИ REALTIME (onSnapshot)
+    // =========================================================================
+    let unsubRoom = null;
+    let unsubParticipants = null;
+
+    function getRoomDocRef() {
+      return doc(db, "artifacts", appId, "public", "data", `fc_rooms_${roomCode}`, "meta");
+    }
+    function getParticipantsColRef() {
+      return collection(db, "artifacts", appId, "public", "data", `fc_participants_${roomCode}`);
+    }
+
+    async function initFirebaseAndRoom() {
+      const connBadge = document.getElementById("conn-badge");
+      if (!firebaseConfig) {
+        connBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Ошибка конфигурации`;
+        showToast("Не найдена конфигурация базы данных.", "error");
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Обязательная аутентификация перед любыми запросами
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          throw new Error("Не удалось авторизоваться");
+        }
+
+        connBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        connBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online • Синхронизировано`;
+
+        await subscribeToRoomData();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        connBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        connBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Ошибка сети`;
+        showToast("Ошибка подключения к облачной базе: " + err.message, "error");
+      }
+    }
+
+    async function subscribeToRoomData() {
+      if (!currentUser || !db) return;
+      if (unsubRoom) unsubRoom();
+      if (unsubParticipants) unsubParticipants();
+
+      const roomRef = getRoomDocRef();
+
+      // Создаём мета-документ комнаты, если его ещё нет
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          await setDoc(roomRef, {
+            isOpen: false,
+            teacherPin: "1234",
+            counts: { 1: 0, 2: 0, 3: 0 },
+            createdAt: serverTimestamp()
+          });
+        }
+      } catch (e) {
+        console.error("Create room error:", e);
+      }
+
+      // 1) Слушаем метаданные комнаты
+      unsubRoom = onSnapshot(
+        roomRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            roomState.isOpen = Boolean(data.isOpen);
+            roomState.teacherPin = data.teacherPin || "1234";
+            roomState.counts = data.counts || { 1: 0, 2: 0, 3: 0 };
+            document.getElementById("pin-hint-display").textContent = roomState.teacherPin;
+            renderBoardUI();
+            renderStudentView();
+          }
+        },
+        (error) => {
+          console.error("Room snapshot error:", error);
+          showToast("Ошибка синхронизации комнаты", "error");
+        }
+      );
+
+      // 2) Слушаем список всех участников комнаты
+      unsubParticipants = onSnapshot(
+        getParticipantsColRef(),
+        (querySnap) => {
+          const list = [];
+          querySnap.forEach((docItem) => {
+            list.push({ id: docItem.id, ...docItem.data() });
+          });
+          // Сортируем по времени добавления в памяти (без orderBy в запросе)
+          list.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+          participantsList = list;
+
+          renderBoardUI();
+          renderStudentView();
+          checkAutoFinish();
+        },
+        (error) => {
+          console.error("Participants snapshot error:", error);
+          showToast("Ошибка загрузки списка участников", "error");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 7. ОТРИСОВКА ИНТЕРАКТИВНОЙ ДОСКИ УЧИТЕЛЯ
+    // =========================================================================
+    let previousCountTotal = 0;
+
+    function renderBoardUI() {
+      // Статус приёма заявок
+      const statusPill = document.getElementById("board-status-pill");
+      const toggleStartText = document.getElementById("btn-toggle-start-text");
+      const toggleStartBtn = document.getElementById("btn-toggle-start");
+
+      if (roomState.isOpen) {
+        statusPill.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 animate-pulse";
+        statusPill.textContent = "🟢 Идёт распределение";
+        toggleStartText.textContent = "ПАУЗА ПРИЁМА";
+        toggleStartBtn.className = "px-3 py-2.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5";
+      } else {
+        statusPill.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        statusPill.textContent = "⏸ Ожидание старта";
+        toggleStartText.textContent = "НАЧАТЬ РАСПРЕДЕЛЕНИЕ";
+        toggleStartBtn.className = "px-3 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5";
+      }
+
+      // Группировка участников по командам
+      const byTeam = { 1: [], 2: [], 3: [] };
+      for (const p of participantsList) {
+        if (byTeam[p.teamId]) {
+          byTeam[p.teamId].push(p);
+        }
+      }
+
+      const total = participantsList.length;
+      document.getElementById("total-count").textContent = total;
+      document.getElementById("total-progress-bar").style.width = `${Math.min(100, (total / TOTAL_CAPACITY) * 100)}%`;
+
+      // Звуковой сигнал на доске при добавлении нового ученика
+      if (total > previousCountTotal && currentRole === "board") {
+        sound.playTick(680);
+      }
+      previousCountTotal = total;
+
+      // Обновление каждой из 3 колонок
+      [1, 2, 3].forEach((teamId) => {
+        const members = byTeam[teamId];
+        const limit = TEAM_CONFIG[teamId].limit;
+        const count = members.length;
+
+        document.getElementById(`count-team-${teamId}`).textContent = count;
+        document.getElementById(`bar-team-${teamId}`).style.width = `${Math.min(100, (count / limit) * 100)}%`;
+
+        const listEl = document.getElementById(`list-team-${teamId}`);
+        listEl.innerHTML = "";
+
+        if (members.length === 0) {
+          listEl.innerHTML = `
+            <div class="h-32 flex flex-col items-center justify-center text-center text-slate-500 text-xs sm:text-sm border border-dashed border-slate-700/60 rounded-2xl p-4">
+              <span>Пока нет участников</span>
+              <span class="text-[11px] mt-1">Ожидание подключения с телефонов</span>
+            </div>
+          `;
+          return;
+        }
+
+        members.forEach((member, idx) => {
+          const item = document.createElement("div");
+          item.className = "student-item-enter flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/75 border border-white/10 hover:border-white/25 transition";
+
+          const left = document.createElement("div");
+          left.className = "flex items-center gap-2.5 min-w-0";
+
+          const numBadge = document.createElement("span");
+          numBadge.className = "w-6 h-6 rounded-lg bg-white/10 text-xs font-mono-code font-bold flex items-center justify-center shrink-0 text-slate-300";
+          numBadge.textContent = idx + 1;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "font-semibold text-sm sm:text-base lg:text-lg text-white truncate";
+          nameSpan.textContent = member.name;
+
+          left.appendChild(numBadge);
+          left.appendChild(nameSpan);
+          item.appendChild(left);
+
+          // Кнопка удаления ошибочно введённого имени (доступна при разблокированной панели учителя)
+          if (isTeacherUnlocked) {
+            const delBtn = document.createElement("button");
+            delBtn.title = "Удалить участника";
+            delBtn.className = "w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-xs font-bold flex items-center justify-center shrink-0 transition";
+            delBtn.textContent = "✕";
+            delBtn.onclick = () => removeParticipant(member);
+            item.appendChild(delBtn);
+          }
+
+          listEl.appendChild(item);
+        });
+      });
+
+      // Обновляем данные в модалке итогов, если она открыта
+      updateSummaryModalData();
+    }
+
+    function checkAutoFinish() {
+      if (participantsList.length >= TOTAL_CAPACITY && !roomState.autoSummaryShown && currentRole === "board") {
+        roomState.autoSummaryShown = true;
+        sound.playFanfare();
+        launchCelebrationConfetti();
+        setTimeout(() => {
+          openSummaryModal();
+        }, 900);
+      }
+      if (participantsList.length < TOTAL_CAPACITY) {
+        roomState.autoSummaryShown = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. ЛОГИКА ИНТЕРФЕЙСА УЧЕНИКА И АТОМАРНАЯ ТРАНЗАКЦИЯ FIRESTORE
+    // =========================================================================
+    function renderStudentView() {
+      if (isMixingAnimationActive) return;
+
+      const stepForm = document.getElementById("student-step-form");
+      const stepMixing = document.getElementById("student-step-mixing");
+      const stepResult = document.getElementById("student-step-result");
+
+      // Проверяем, зарегистрировано ли уже это устройство в текущей комнате
+      const existingRecord = participantsList.find((p) => p.deviceId === deviceClientId);
+
+      if (existingRecord) {
+        stepForm.classList.add("hidden");
+        stepMixing.classList.add("hidden");
+        stepResult.classList.remove("hidden");
+
+        const team = TEAM_CONFIG[existingRecord.teamId] || TEAM_CONFIG[1];
+        stepResult.style.background = team.resultBg;
+        stepResult.style.border = team.resultBorder;
+        stepResult.style.boxShadow = "0 20px 60px rgba(0,0,0,0.65)";
+
+        const orbEl = document.getElementById("result-orb");
+        orbEl.className = `w-28 h-28 mx-auto mb-5 orb-3d ${team.orbClass}`;
+
+        document.getElementById("result-student-name").textContent = existingRecord.name;
+        document.getElementById("result-team-headline").textContent = `ТЫ В ${team.fullName}`;
+        return;
+      }
+
+      // Если ещё не зарегистрирован — показываем форму
+      stepResult.classList.add("hidden");
+      stepMixing.classList.add("hidden");
+      stepForm.classList.remove("hidden");
+
+      const banner = document.getElementById("student-session-banner");
+      const joinBtn = document.getElementById("btn-join-team");
+
+      if (participantsList.length >= TOTAL_CAPACITY) {
+        banner.className = "mb-5 px-4 py-3 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-medium";
+        banner.innerHTML = `<span>🚫 Все 40 мест в трёх командах уже заняты!</span>`;
+        joinBtn.disabled = true;
+      } else if (!roomState.isOpen) {
+        banner.className = "mb-5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium flex items-center justify-center gap-2";
+        banner.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span><span>Ожидаем, когда учитель нажмёт «НАЧАТЬ РАСПРЕДЕЛЕНИЕ»...</span>`;
+        joinBtn.disabled = true;
+      } else {
+        banner.className = "mb-5 px-4 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-medium flex items-center justify-center gap-2";
+        banner.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Распределение открыто! Осталось мест: <strong>${TOTAL_CAPACITY - participantsList.length}</strong></span>`;
+        joinBtn.disabled = false;
+      }
+    }
+
+    // Обработка отправки формы учеником
+    document.getElementById("student-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !db) {
+        showToast("Нет соединения с сервером. Подождите секунду.", "error");
+        return;
+      }
+
+      const rawName = document.getElementById("student-name-input").value;
+      const cleanName = rawName.trim().replace(/\s+/g, " ");
+      if (cleanName.length < 2) {
+        showToast("Введите корректные имя и фамилию (минимум 2 символа).", "warning");
+        return;
+      }
+
+      const normName = normalizeStudentName(cleanName);
+
+      // Предварительная проверка дубликата в локальном списке
+      if (participantsList.some((p) => p.normalizedName === normName)) {
+        showToast("Ученик с таким именем уже зарегистрирован в этой комнате!", "error");
+        return;
+      }
+
+      if (!roomState.isOpen) {
+        showToast("Учитель ещё не запустил распределение.", "warning");
+        return;
+      }
+
+      // Запускаем 3D-анимацию перемешивания шаров на 2.6 секунды
+      isMixingAnimationActive = true;
+      document.getElementById("mixing-student-name").textContent = cleanName;
+      document.getElementById("student-step-form").classList.add("hidden");
+      document.getElementById("student-step-mixing").classList.remove("hidden");
+      sound.playMixingSequence();
+
+      const minAnimPromise = new Promise((res) => setTimeout(res, 2600));
+
+      try {
+        // Выполняем атомарную транзакцию в Firestore для строгого соблюдения лимитов 14 / 13 / 13
+        const txPromise = assignTeamTransaction(cleanName, normName);
+        const [assignedTeamId] = await Promise.all([txPromise, minAnimPromise]);
+
+        isMixingAnimationActive = false;
+        sound.playFanfare();
+        launchCelebrationConfetti();
+        renderStudentView();
+      } catch (err) {
+        isMixingAnimationActive = false;
+        renderStudentView();
+        showToast(err.message || "Не удалось определить команду. Попробуйте снова.", "error");
+      }
+    });
+
+    async function assignTeamTransaction(cleanName, normName) {
+      const roomRef = getRoomDocRef();
+      // Используем детерминированный ID документа на основе нормализованного имени,
+      // чтобы транзакция на 100% блокировала дубликаты при одновременном нажатии
+      const safeDocId = "st_" + encodeURIComponent(normName).replace(/%/g, "_");
+      const studentDocRef = doc(db, "artifacts", appId, "public", "data", `fc_participants_${roomCode}`, safeDocId);
+      const deviceDocRef = doc(db, "artifacts", appId, "public", "data", `fc_devices_${roomCode}`, deviceClientId);
+
+      return await runTransaction(db, async (transaction) => {
+        const roomSnap = await transaction.get(roomRef);
+        if (!roomSnap.exists()) {
+          throw new Error("Комната не найдена.");
+        }
+
+        const rData = roomSnap.data();
+        if (!rData.isOpen) {
+          throw new Error("Приём участников сейчас приостановлен учителем.");
+        }
+
+        // Проверяем, не зарегистрировано ли это устройство
+        const devSnap = await transaction.get(deviceDocRef);
+        if (devSnap.exists()) {
+          return devSnap.data().teamId;
+        }
+
+        // Проверяем, не занято ли это имя
+        const studentSnap = await transaction.get(studentDocRef);
+        if (studentSnap.exists()) {
+          throw new Error("Это имя уже зарегистрировано в одной из команд!");
+        }
+
+        const counts = {
+          1: Number(rData.counts?.[1] || 0),
+          2: Number(rData.counts?.[2] || 0),
+          3: Number(rData.counts?.[3] || 0)
+        };
+
+        // Определяем доступные команды с учётом строгих лимитов 14 / 13 / 13
+        const availableTeams = [];
+        for (const tid of [1, 2, 3]) {
+          const remaining = TEAM_CONFIG[tid].limit - counts[tid];
+          if (remaining > 0) {
+            // Взвешенный пул по количеству оставшихся мест для равномерного заполнения
+            for (let i = 0; i < remaining; i++) {
+              availableTeams.push(tid);
+            }
+          }
+        }
+
+        if (availableTeams.length === 0) {
+          throw new Error("Все 40 мест в командах уже заполнены!");
+        }
+
+        // Случайный выбор из оставшихся слотов
+        const chosenTeamId = availableTeams[Math.floor(Math.random() * availableTeams.length)];
+        counts[chosenTeamId] += 1;
+
+        transaction.update(roomRef, { counts });
+        transaction.set(studentDocRef, {
+          name: cleanName,
+          normalizedName: normName,
+          teamId: chosenTeamId,
+          deviceId: deviceClientId,
+          createdAtMs: Date.now()
+        });
+        transaction.set(deviceDocRef, {
+          teamId: chosenTeamId,
+          name: cleanName,
+          createdAtMs: Date.now()
+        });
+
+        return chosenTeamId;
+      });
+    }
+
+    // =========================================================================
+    // 9. ДЕЙСТВИЯ ПАНЕЛИ УЧИТЕЛЯ (СТАРТ, ПЕРЕМЕШИВАНИЕ, СБРОС, УДАЛЕНИЕ, ЭКСПОРТ)
+    // =========================================================================
+    document.getElementById("btn-unlock-teacher").addEventListener("click", () => {
+      const inputPin = document.getElementById("teacher-pin-input").value.trim();
+      if (inputPin === roomState.teacherPin) {
+        isTeacherUnlocked = true;
+        document.getElementById("teacher-pin-input").value = "";
+        document.getElementById("teacher-pin-box").classList.add("hidden");
+        document.getElementById("teacher-controls-box").classList.remove("hidden");
+        document.getElementById("teacher-controls-box").classList.add("flex");
+        const badge = document.getElementById("teacher-lock-badge");
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        badge.textContent = "🔓 Управление активно";
+        renderBoardUI();
+        showToast("Панель учителя разблокирована", "success");
+      } else {
+        showToast("Неверный PIN-код учителя", "error");
+      }
+    });
+
+    document.getElementById("teacher-pin-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("btn-unlock-teacher").click();
+      }
+    });
+
+    document.getElementById("btn-lock-teacher").addEventListener("click", () => {
+      isTeacherUnlocked = false;
+      document.getElementById("teacher-controls-box").classList.add("hidden");
+      document.getElementById("teacher-controls-box").classList.remove("flex");
+      document.getElementById("teacher-pin-box").classList.remove("hidden");
+      const badge = document.getElementById("teacher-lock-badge");
+      badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+      badge.textContent = "🔒 Заблокировано";
+      renderBoardUI();
+    });
+
+    // Смена PIN-кода
+    document.getElementById("btn-change-pin").addEventListener("click", async () => {
+      const newPin = await openDialog({
+        title: "Смена PIN-кода учителя",
+        message: "Введите новый цифровой PIN-код (от 4 до 8 символов):",
+        showInput: true,
+        defaultValue: roomState.teacherPin,
+        confirmText: "Сохранить PIN"
+      });
+      if (newPin && newPin.length >= 4) {
+        await updateDoc(getRoomDocRef(), { teacherPin: newPin });
+        showToast("PIN-код учителя успешно обновлён", "success");
+      } else if (newPin !== null) {
+        showToast("PIN-код должен содержать минимум 4 символа", "warning");
+      }
+    });
+
+    // Старт / Пауза распределения
+    document.getElementById("btn-toggle-start").addEventListener("click", async () => {
+      if (!isTeacherUnlocked) return;
+      try {
+        const nextState = !roomState.isOpen;
+        await updateDoc(getRoomDocRef(), { isOpen: nextState });
+        sound.playTick(nextState ? 760 : 420);
+        showToast(nextState ? "Распределение запущено! Ученики могут входить." : "Приём участников поставлен на паузу.", "info");
+      } catch (e) {
+        showToast("Ошибка изменения статуса: " + e.message, "error");
+      }
+    });
+
+    // Перемешать всех текущих участников равномерно (14 / 13 / 13)
+    document.getElementById("btn-shuffle-teams").addEventListener("click", async () => {
+      if (!isTeacherUnlocked) return;
+      if (participantsList.length === 0) {
+        showToast("Пока нет участников для перемешивания.", "warning");
+        return;
+      }
+
+      const ok = await openDialog({
+        title: "Перемешать группы?",
+        message: `Все ${participantsList.length} участников будут заново случайно и равномерно распределены между тремя командами. Изменения мгновенно отобразятся на доске и телефонах.`,
+        confirmText: "Перемешать"
+      });
+      if (!ok) return;
+
+      try {
+        // Формируем пул из 40 слотов (14 красных, 13 синих, 13 зелёных)
+        const slots = [
+          ...Array(14).fill(1),
+          ...Array(13).fill(2),
+          ...Array(13).fill(3)
+        ];
+        // Перемешиваем пул алгоритмом Фишера-Йетса
+        for (let i = slots.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [slots[i], slots[j]] = [slots[j], slots[i]];
+        }
+
+        // Берём нужное количество слотов по числу участников и ещё раз перемешиваем
+        const assignedSlots = slots.slice(0, participantsList.length);
+        for (let i = assignedSlots.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [assignedSlots[i], assignedSlots[j]] = [assignedSlots[j], assignedSlots[i]];
+        }
+
+        const newCounts = { 1: 0, 2: 0, 3: 0 };
+        const updates = participantsList.map((member, index) => {
+          const newTeamId = assignedSlots[index];
+          newCounts[newTeamId] += 1;
+          const pRef = doc(db, "artifacts", appId, "public", "data", `fc_participants_${roomCode}`, member.id);
+          const dRef = member.deviceId
+            ? doc(db, "artifacts", appId, "public", "data", `fc_devices_${roomCode}`, member.deviceId)
+            : null;
+          return Promise.all([
+            updateDoc(pRef, { teamId: newTeamId }),
+            dRef ? setDoc(dRef, { teamId: newTeamId, name: member.name }, { merge: true }) : Promise.resolve()
+          ]);
+        });
+
+        await Promise.all([
+          ...updates,
+          updateDoc(getRoomDocRef(), { counts: newCounts })
+        ]);
+
+        sound.playFanfare();
+        showToast("Команды успешно перемешаны!", "success");
+      } catch (e) {
+        showToast("Ошибка при перемешивании: " + e.message, "error");
+      }
+    });
+
+    // Удаление одного ошибочно введённого участника
+    async function removeParticipant(member) {
+      if (!isTeacherUnlocked) return;
+      const ok = await openDialog({
+        title: "Удалить участника?",
+        message: `Вы действительно хотите удалить «${member.name}» из команды «${TEAM_CONFIG[member.teamId]?.name}»? Место в группе освободится.`,
+        confirmText: "Удалить"
+      });
+      if (!ok) return;
+
+      try {
+        const roomRef = getRoomDocRef();
+        const pRef = doc(db, "artifacts", appId, "public", "data", `fc_participants_${roomCode}`, member.id);
+        const dRef = member.deviceId
+          ? doc(db, "artifacts", appId, "public", "data", `fc_devices_${roomCode}`, member.deviceId)
+          : null;
+
+        await runTransaction(db, async (tx) => {
+          const rSnap = await tx.get(roomRef);
+          if (rSnap.exists()) {
+            const counts = rSnap.data().counts || { 1: 0, 2: 0, 3: 0 };
+            if (counts[member.teamId] > 0) {
+              counts[member.teamId] -= 1;
+            }
+            tx.update(roomRef, { counts });
+          }
+          tx.delete(pRef);
+          if (dRef) tx.delete(dRef);
+        });
+
+        showToast(`Участник «${member.name}» удалён.`, "info");
+      } catch (e) {
+        showToast("Ошибка удаления: " + e.message, "error");
+      }
+    }
+
+    // Полный сброс всех участников
+    document.getElementById("btn-reset-all").addEventListener("click", async () => {
+      if (!isTeacherUnlocked) return;
+      const ok = await openDialog({
+        title: "Сбросить всех участников?",
+        message: "Все списки команд в этой комнате будут очищены, а счётчики сброшены до 0. Это действие необратимо.",
+        confirmText: "Сбросить всё"
+      });
+      if (!ok) return;
+
+      try {
+        const deletes = participantsList.map((m) => {
+          const pRef = doc(db, "artifacts", appId, "public", "data", `fc_participants_${roomCode}`, m.id);
+          const dRef = m.deviceId
+            ? doc(db, "artifacts", appId, "public", "data", `fc_devices_${roomCode}`, m.deviceId)
+            : null;
+          return Promise.all([
+            deleteDoc(pRef),
+            dRef ? deleteDoc(dRef) : Promise.resolve()
+          ]);
+        });
+
+        await Promise.all([
+          ...deletes,
+          updateDoc(getRoomDocRef(), {
+            isOpen: false,
+            counts: { 1: 0, 2: 0, 3: 0 }
+          })
+        ]);
+
+        roomState.autoSummaryShown = false;
+        showToast("Комната полностью очищена.", "success");
+      } catch (e) {
+        showToast("Ошибка сброса: " + e.message, "error");
+      }
+    });
+
+    // =========================================================================
+    // 10. ИТОГОВЫЙ ЭКРАН, КОНФЕТТИ И ЭКСПОРТ В EXCEL / PDF
+    // =========================================================================
+    function launchCelebrationConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: ["#ff2a5f", "#00d2ff", "#00ff9d", "#ffffff"]
+      });
+    }
+
+    function updateSummaryModalData() {
+      const byTeam = { 1: [], 2: [], 3: [] };
+      participantsList.forEach((p) => {
+        if (byTeam[p.teamId]) byTeam[p.teamId].push(p.name);
+      });
+
+      document.getElementById("summary-total-count").textContent = participantsList.length;
+
+      [1, 2, 3].forEach((tid) => {
+        const list = byTeam[tid];
+        document.getElementById(`summary-count-${tid}`).textContent = `${list.length}/${TEAM_CONFIG[tid].limit}`;
+        const ol = document.getElementById(`summary-list-${tid}`);
+        ol.innerHTML = "";
+        if (list.length === 0) {
+          ol.innerHTML = `<li class="list-none text-slate-500 text-sm">Нет участников</li>`;
+        } else {
+          list.forEach((name) => {
+            const li = document.createElement("li");
+            li.className = "py-1 border-b border-white/10";
+            li.textContent = name;
+            ol.appendChild(li);
+          });
+        }
+      });
+    }
+
+    function openSummaryModal() {
+      updateSummaryModalData();
+      document.getElementById("modal-summary").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-show-summary").addEventListener("click", () => {
+      openSummaryModal();
+      launchCelebrationConfetti();
+    });
+    document.getElementById("btn-close-summary").addEventListener("click", () => {
+      document.getElementById("modal-summary").classList.add("hidden");
+    });
+
+    // Экспорт в Excel (.xlsx)
+    function exportToExcel() {
+      if (typeof XLSX === "undefined") {
+        showToast("Библиотека Excel загружается, попробуйте через секунду.", "warning");
+        return;
+      }
+      const t1 = participantsList.filter((p) => p.teamId === 1).map((p) => p.name);
+      const t2 = participantsList.filter((p) => p.teamId === 2).map((p) => p.name);
+      const t3 = participantsList.filter((p) => p.teamId === 3).map((p) => p.name);
+
+      const maxRows = Math.max(t1.length, t2.length, t3.length, 1);
+      const rows = [];
+      for (let i = 0; i < maxRows; i++) {
+        rows.push({
+          "№": i + 1,
+          "🔴 ГРУППА 1 — КРАСНАЯ (14)": t1[i] || "",
+          "🔵 ГРУППА 2 — СИНЯЯ (13)": t2[i] || "",
+          "🟢 ГРУППА 3 — ЗЕЛЁНАЯ (13)": t3[i] || ""
+        });
+      }
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [{ wch: 6 }, { wch: 30 }, { wch: 30 }, { wch: 30 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `Команды_${roomCode}`);
+      XLSX.writeFile(wb, `Распределение_команд_${roomCode}.xlsx`);
+      showToast("Файл Excel успешно скачан!", "success");
+    }
+
+    // Экспорт в PDF (через стилизованную область печати)
+    function exportToPdf() {
+      const t1 = participantsList.filter((p) => p.teamId === 1).map((p) => p.name);
+      const t2 = participantsList.filter((p) => p.teamId === 2).map((p) => p.name);
+      const t3 = participantsList.filter((p) => p.teamId === 3).map((p) => p.name);
+
+      const renderCol = (title, color, list, limit) => `
+        <div style="flex:1; border:2px solid ${color}; border-radius:12px; padding:14px;">
+          <h2 style="margin:0 0 10px 0; color:${color}; font-size:16px;">${title} (${list.length}/${limit})</h2>
+          <ol style="margin:0; padding-left:20px; font-size:13px; line-height:1.6;">
+            ${list.length ? list.map((n) => `<li>${n}</li>`).join("") : "<li>Нет участников</li>"}
+          </ol>
+        </div>
+      `;
+
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = `
+        <div style="font-family: Inter, Arial, sans-serif; color:#0f172a;">
+          <h1 style="margin:0 0 4px 0; font-size:22px;">Итоги распределения команд • Комната ${roomCode}</h1>
+          <p style="margin:0 0 18px 0; color:#475569; font-size:13px;">Всего участников: ${participantsList.length} из 40 • Дата: ${new Date().toLocaleDateString("ru-RU")}</p>
+          <div style="display:flex; gap:14px; align-items:stretch;">
+            ${renderCol("ГРУППА 1 — КРАСНАЯ", "#e11d48", t1, 14)}
+            ${renderCol("ГРУППА 2 — СИНЯЯ", "#0284c7", t2, 13)}
+            ${renderCol("ГРУППА 3 — ЗЕЛЁНАЯ", "#059669", t3, 13)}
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    document.getElementById("btn-export-excel").addEventListener("click", exportToExcel);
+    document.getElementById("btn-summary-excel").addEventListener("click", exportToExcel);
+    document.getElementById("btn-export-pdf").addEventListener("click", exportToPdf);
+    document.getElementById("btn-summary-pdf").addEventListener("click", exportToPdf);
+
+    // =========================================================================
+    // 11. НАВИГАЦИЯ, QR-МОДАЛКА, СМЕНА КОМНАТЫ И ЗВУКА
+    // =========================================================================
+    switchBoardBtn.addEventListener("click", () => {
+      currentRole = "board";
+      updateRoleUI();
+    });
+    switchStudentBtn.addEventListener("click", () => {
+      currentRole = "student";
+      updateRoleUI();
+    });
+
+    document.getElementById("btn-toggle-sound").addEventListener("click", () => {
+      sound.enabled = !sound.enabled;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !sound.enabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", sound.enabled);
+      if (sound.enabled) sound.playTick(600);
+    });
+
+    // Копирование ссылки (через execCommand для совместимости с iframe)
+    document.getElementById("btn-copy-link").addEventListener("click", () => {
+      const input = document.getElementById("student-share-url");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("Ссылка для учеников скопирована!", "success");
+      } catch (e) {
+        showToast("Не удалось скопировать ссылку", "error");
+      }
+    });
+
+    // Увеличение QR-кода на весь экран
+    const openQrModal = () => document.getElementById("modal-qr").classList.remove("hidden");
+    document.getElementById("btn-zoom-qr").addEventListener("click", openQrModal);
+    document.getElementById("qr-board-container").addEventListener("click", openQrModal);
+    document.getElementById("btn-close-qr-modal").addEventListener("click", () => {
+      document.getElementById("modal-qr").classList.add("hidden");
+    });
+
+    // Смена кода комнаты
+    document.getElementById("btn-change-room").addEventListener("click", async () => {
+      const nextRoom = await openDialog({
+        title: "Сменить или создать комнату",
+        message: "Введите 4–8 значный код комнаты (латинские буквы и цифры) или оставьте пустым для генерации новой:",
+        showInput: true,
+        defaultValue: roomCode,
+        confirmText: "Перейти"
+      });
+      if (nextRoom === null) return;
+
+      const cleaned = nextRoom.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      roomCode = cleaned.length >= 4 ? cleaned.slice(0, 8) : Math.floor(100000 + Math.random() * 900000).toString();
+      try {
+        sessionStorage.setItem("fc_current_room", roomCode);
+      } catch (e) {}
+      deviceClientId = getDeviceClientId(roomCode);
+      isTeacherUnlocked = false;
+      roomState.autoSummaryShown = false;
+
+      // Сброс UI панели учителя в заблокированное состояние
+      document.getElementById("teacher-controls-box").classList.add("hidden");
+      document.getElementById("teacher-controls-box").classList.remove("flex");
+      document.getElementById("teacher-pin-box").classList.remove("hidden");
+      document.getElementById("teacher-lock-badge").textContent = "🔒 Заблокировано";
+
+      updateRoleUI();
+      renderQRCodes();
+      await subscribeToRoomData();
+      showToast(`Подключено к комнате ${roomCode}`, "info");
+    });
+
+    // =========================================================================
+    // 12. ЗАПУСК ПРИЛОЖЕНИЯ
+    // =========================================================================
+    updateRoleUI();
+    renderQRCodes();
+    initFirebaseAndRoom();
+  </script>
+</body>
+</html>
